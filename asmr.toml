@@ -1,0 +1,20 @@
+[package]
+name = "asmr-std"
+version = "0.1.0"
+kind = "lib"
+include = "include"
+src = "src"
+license = "MIT"
+repository = "LIghtJUNction/asmr-std"
+description = "Official standard library for asmr (x86_64 Linux GNU as: FNV-1a hashing, hex encoding, and syscalls)"
+
+[target]
+arch = ["x86_64"]
+abi = ["sysv"]
+os = ["linux"]
+assembler = ["gas"]
+
+[exports]
+prefix = "asmr_std"
+
+[dependencies]
