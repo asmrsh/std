@@ -1,6 +1,9 @@
 # asmr-std/hash.inc — x86_64 FNV-1a 64-bit hashing primitives (GNU Assembler)
 # Namespace prefix: asmr_std_ / ASMR_STD_
 
+.ifndef ASMR_STD_HASH_INC
+.equ ASMR_STD_HASH_INC, 1
+
 .equ ASMR_STD_FNV_OFFSET_LO, 0x84222325
 .equ ASMR_STD_FNV_OFFSET_HI, 0xcbf29ce4
 .equ ASMR_STD_FNV_PRIME_LO,  0x000001b3
@@ -20,3 +23,5 @@
     jnz     1b
 2:
 .endm
+
+.endif
