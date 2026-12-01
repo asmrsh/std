@@ -1,6 +1,6 @@
 [package]
 name = "asmr-std"
-version = "0.3.0"
+version = "0.4.0"
 kind = "lib"
 include = "include"
 src = "src"
@@ -19,4 +19,4 @@ prefix = "asmr_std"
 
 [dependencies]
 sys-linux = "^0.1"
-asm-mem = "^0.1"
+asm-mem = "^0.2"

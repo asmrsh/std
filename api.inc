@@ -9,6 +9,7 @@
 .extern asmr_std_memset              # in: none | clobber: none | ret: void
 .extern asmr_std_streq               # in: none | clobber: none | ret: void
 .extern asmr_std_starts_with         # in: none | clobber: none | ret: void
+.extern asmr_std_ends_with           # in: none | clobber: none | ret: void
 .extern asmr_std_contains_ci         # in: none | clobber: none | ret: void
 .extern asmr_std_strcpy              # in: none | clobber: none | ret: void
 .extern asmr_std_strcat              # in: none | clobber: none | ret: void
@@ -17,11 +18,14 @@
 .extern asmr_std_print               # in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
 .extern asmr_std_eprint              # in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
 .extern asmr_std_read_file           # in: rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
-.extern asmr_std_write_file          # in: rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
-.extern asmr_std_append_file         # in: rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
+.extern asmr_std_write_file_flags    # in: rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
+.extern asmr_std_write_file          # in: none | clobber: rcx | ret: void
+.extern asmr_std_append_file         # in: none | clobber: rcx | ret: void
 .extern asmr_std_file_exists         # in: none | clobber: rax, rcx, rsi, r11 | ret: rax
 .extern asmr_std_mkdir_p             # in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
 .extern asmr_std_hardlink_or_copy    # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
 .extern asmr_std_alloc               # in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
+.extern asmr_std_is_asm_file         # in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
+.extern asmr_std_walk_asm            # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
 
 .endif

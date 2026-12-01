@@ -109,17 +109,17 @@ asmr_std_read_file:
     popq  %r12
     ret
 
-# rdi = path, rsi = buf, rdx = len -> rax = 0 on success or <0
-.section .text.asmr_std_write_file,"axG",@progbits,asmr_std_write_file,comdat
-.globl asmr_std_write_file
-asmr_std_write_file:
+# rdi = path, rsi = buf, rdx = len, rcx = open flags -> rax = 0 on success or <0
+.section .text.asmr_std_write_file_flags,"axG",@progbits,asmr_std_write_file_flags,comdat
+.globl asmr_std_write_file_flags
+asmr_std_write_file_flags:
     pushq %r12
     pushq %r13
     pushq %r14
     movq  %rsi, %r13
     movq  %rdx, %r14
     movq  $ASMR_STD_SYS_OPEN, %rax
-    movq  $(ASMR_STD_O_WRONLY | ASMR_STD_O_CREAT | ASMR_STD_O_TRUNC), %rsi
+    movq  %rcx, %rsi
     movq  $0644, %rdx
     syscall
     cmpq  $0, %rax
@@ -144,38 +144,18 @@ asmr_std_write_file:
     ret
 
 # rdi = path, rsi = buf, rdx = len -> rax = 0 on success or <0
+.section .text.asmr_std_write_file,"axG",@progbits,asmr_std_write_file,comdat
+.globl asmr_std_write_file
+asmr_std_write_file:
+    movq  $(ASMR_STD_O_WRONLY | ASMR_STD_O_CREAT | ASMR_STD_O_TRUNC), %rcx
+    jmp   asmr_std_write_file_flags
+
+# rdi = path, rsi = buf, rdx = len -> rax = 0 on success or <0
 .section .text.asmr_std_append_file,"axG",@progbits,asmr_std_append_file,comdat
 .globl asmr_std_append_file
 asmr_std_append_file:
-    pushq %r12
-    pushq %r13
-    pushq %r14
-    movq  %rsi, %r13
-    movq  %rdx, %r14
-    movq  $ASMR_STD_SYS_OPEN, %rax
-    movq  $(ASMR_STD_O_WRONLY | ASMR_STD_O_CREAT | ASMR_STD_O_APPEND), %rsi
-    movq  $0644, %rdx
-    syscall
-    cmpq  $0, %rax
-    jl    2f
-    movq  %rax, %r12
-    movq  %r12, %rdi
-    movq  %r13, %rsi
-    movq  %r14, %rdx
-    call  asmr_std_write_all
-    pushq %rax
-    movq  $ASMR_STD_SYS_CLOSE, %rax
-    movq  %r12, %rdi
-    syscall
-    popq  %rax
-    cmpq  $0, %rax
-    jl    2f
-    xorq  %rax, %rax
-2:
-    popq  %r14
-    popq  %r13
-    popq  %r12
-    ret
+    movq  $(ASMR_STD_O_WRONLY | ASMR_STD_O_CREAT | ASMR_STD_O_APPEND), %rcx
+    jmp   asmr_std_write_file_flags
 
 # rdi = path -> rax = 1 if exists else 0
 .section .text.asmr_std_file_exists,"axG",@progbits,asmr_std_file_exists,comdat
@@ -317,6 +297,171 @@ asmr_std_alloc:
     jb    1f
     xorq  %rax, %rax
 1:
+    ret
+
+# Shared strings for asmr_std_is_asm_file and asmr_std_walk_asm (COMDAT rodata)
+.section .rodata.asmr_std_walk_asm,"aG",@progbits,asmr_std_walk_asm,comdat
+.Lasmr_std_ext_s:      .asciz ".s"
+.Lasmr_std_ext_inc:    .asciz ".inc"
+.Lasmr_std_skip_git:   .asciz ".git"
+.Lasmr_std_skip_asmr:  .asciz ".asmr"
+.Lasmr_std_skip_tgt:   .asciz "target"
+.Lasmr_std_skip_ag:    .asciz ".agents"
+.Lasmr_std_slash:      .asciz "/"
+
+# rdi = path -> rax = 1 if ends with ".s" or ".inc" else 0
+.section .text.asmr_std_is_asm_file,"axG",@progbits,asmr_std_is_asm_file,comdat
+.globl asmr_std_is_asm_file
+asmr_std_is_asm_file:
+    pushq %rbx
+    movq  %rdi, %rbx
+    leaq  .Lasmr_std_ext_s(%rip), %rsi
+    call  asm_mem_ends_with
+    testl %eax, %eax
+    jnz   1f
+    movq  %rbx, %rdi
+    leaq  .Lasmr_std_ext_inc(%rip), %rsi
+    call  asm_mem_ends_with
+1:
+    popq  %rbx
+    ret
+
+# rdi = path (file or dir), rsi = callback fn(const char *path)
+# Recursively walks directories skipping . / .. / .git / .asmr / target / .agents,
+# invoking callback for every .s / .inc file.
+.section .text.asmr_std_walk_asm,"axG",@progbits,asmr_std_walk_asm,comdat
+.globl asmr_std_walk_asm
+asmr_std_walk_asm:
+    pushq %rbp
+    movq  %rsp, %rbp
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    pushq %r14
+    pushq %r15
+    subq  $4616, %rsp              # [0..4095]=dirent buf, [4096..4607]=child path
+    movq  %rdi, %r12               # dir/file path
+    movq  %rsi, %r13               # callback
+
+    movq  $ASMR_STD_SYS_OPENAT, %rax
+    movq  $-100, %rdi
+    movq  %r12, %rsi
+    movq  $(ASMR_STD_O_RDONLY | ASMR_STD_O_DIRECTORY), %rdx
+    xorq  %r10, %r10
+    syscall
+    cmpq  $0, %rax
+    jge   1f
+    # Not a directory -> if regular .s/.inc file, invoke callback directly
+    movq  %r12, %rdi
+    call  asmr_std_is_asm_file
+    testl %eax, %eax
+    jz    9f
+    movq  %r12, %rdi
+    call  *%r13
+    jmp   9f
+1:
+    movq  %rax, %r14               # dir fd
+2:
+    movq  $ASMR_STD_SYS_GETDENTS64, %rax
+    movq  %r14, %rdi
+    movq  %rsp, %rsi
+    movq  $4096, %rdx
+    syscall
+    cmpq  $0, %rax
+    jle   8f
+    movq  %rax, %r15               # bytes read
+    xorq  %rbx, %rbx               # offset
+3:
+    cmpq  %r15, %rbx
+    jge   2b
+    leaq  (%rsp,%rbx,1), %rcx
+    movzwl 16(%rcx), %eax          # d_reclen
+    movzbl 18(%rcx), %edx          # d_type
+    leaq  19(%rcx), %rdi           # d_name
+    pushq %rax                     # save d_reclen
+    pushq %rdx                     # save d_type
+    pushq %rdi                     # save d_name
+
+    # Skip "." and ".."
+    cmpb  $'.', (%rdi)
+    jne   4f
+    cmpb  $0, 1(%rdi)
+    je    7f
+    cmpb  $'.', 1(%rdi)
+    jne   4f
+    cmpb  $0, 2(%rdi)
+    je    7f
+4:
+    # Skip .git, .asmr, target, .agents
+    movq  (%rsp), %rdi
+    leaq  .Lasmr_std_skip_git(%rip), %rsi
+    call  asm_mem_streq
+    testl %eax, %eax
+    jnz   7f
+    movq  (%rsp), %rdi
+    leaq  .Lasmr_std_skip_asmr(%rip), %rsi
+    call  asm_mem_streq
+    testl %eax, %eax
+    jnz   7f
+    movq  (%rsp), %rdi
+    leaq  .Lasmr_std_skip_tgt(%rip), %rsi
+    call  asm_mem_streq
+    testl %eax, %eax
+    jnz   7f
+    movq  (%rsp), %rdi
+    leaq  .Lasmr_std_skip_ag(%rip), %rsi
+    call  asm_mem_streq
+    testl %eax, %eax
+    jnz   7f
+
+    # Build child path at 4096+24(%rsp) (3 pushes = 24 bytes)
+    leaq  4120(%rsp), %rdi
+    movq  %r12, %rsi
+    call  asm_mem_strcpy
+    leaq  4120(%rsp), %rdi
+    leaq  .Lasmr_std_slash(%rip), %rsi
+    call  asm_mem_strcat
+    leaq  4120(%rsp), %rdi
+    movq  (%rsp), %rsi
+    call  asm_mem_strcat
+
+    movq  8(%rsp), %rdx            # d_type
+    cmpq  $4, %rdx                 # DT_DIR
+    je    5f
+    cmpq  $8, %rdx                 # DT_REG
+    je    6f
+    cmpq  $0, %rdx                 # DT_UNKNOWN
+    jne   7f
+6:
+    movq  (%rsp), %rdi
+    call  asmr_std_is_asm_file
+    testl %eax, %eax
+    jz    7f
+    leaq  4120(%rsp), %rdi
+    call  *%r13
+    jmp   7f
+5:
+    leaq  4120(%rsp), %rdi
+    movq  %r13, %rsi
+    call  asmr_std_walk_asm
+7:
+    popq  %rdi
+    popq  %rdx
+    popq  %rax
+    addq  %rax, %rbx
+    jmp   3b
+8:
+    movq  $ASMR_STD_SYS_CLOSE, %rax
+    movq  %r14, %rdi
+    syscall
+9:
+    addq  $4616, %rsp
+    popq  %r15
+    popq  %r14
+    popq  %r13
+    popq  %r12
+    popq  %rbx
+    popq  %rbp
     ret
 
 .text

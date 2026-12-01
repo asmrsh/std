@@ -31,6 +31,11 @@ asmr_std_streq:
 asmr_std_starts_with:
     jmp  asm_mem_starts_with
 
+.section .text.asmr_std_ends_with,"axG",@progbits,asmr_std_ends_with,comdat
+.globl asmr_std_ends_with
+asmr_std_ends_with:
+    jmp  asm_mem_ends_with
+
 .section .text.asmr_std_contains_ci,"axG",@progbits,asmr_std_contains_ci,comdat
 .globl asmr_std_contains_ci
 asmr_std_contains_ci:
