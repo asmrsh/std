@@ -1,11 +1,11 @@
 # `asmr-std`
 
-[![Registry](https://img.shields.io/badge/asmr--index-v0.1.0-7c3aed?style=flat-square)](https://lightjunction.github.io/asmr-index)
-[![Arch](https://img.shields.io/badge/arch-x86__64-0ea5e9?style=flat-square)](https://github.com/LIghtJUNction/asmr)
-[![Assembler](https://img.shields.io/badge/assembler-GAS-10b981?style=flat-square)](https://github.com/LIghtJUNction/asmr)
+[![Registry](https://img.shields.io/badge/asmr--index-v0.1.0-7c3aed?style=flat-square)](https://asmrsh.github.io/asmr-index)
+[![Arch](https://img.shields.io/badge/arch-x86__64-0ea5e9?style=flat-square)](https://github.com/asmrsh/asmr)
+[![Assembler](https://img.shields.io/badge/assembler-GAS-10b981?style=flat-square)](https://github.com/asmrsh/asmr)
 [![License: MIT](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
 
-Official standard library for **[asmr](https://github.com/LIghtJUNction/asmr)** — used directly by `asmr` itself during self-hosted builds.
+Official standard library for **[asmr](https://github.com/asmrsh/asmr)** — used directly by `asmr` itself during self-hosted builds.
 
 ## Included Modules
 
