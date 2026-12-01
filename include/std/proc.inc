@@ -1,33 +1,33 @@
-# asmr-std/proc.inc — Process spawning (fork/execve/wait4 & stdout capture) via raw syscalls
-# Namespace prefix: asmr_std_
+# std/proc.inc — Process spawning (fork/execve/wait4 & stdout capture) via raw syscalls
+# Namespace prefix: std_
 
-.ifndef ASMR_STD_PROC_INC
-.equ ASMR_STD_PROC_INC, 1
+.ifndef STD_PROC_INC
+.equ STD_PROC_INC, 1
 
-.include "asmr-std/syscall.inc"
+.include "std/syscall.inc"
 
 # rdi = exe_path, rsi = argv, rdx = envp -> rax = child exit code (or <0 on fork error)
-.section .text.asmr_std_spawn_wait,"axG",@progbits,asmr_std_spawn_wait,comdat
-.globl asmr_std_spawn_wait
-asmr_std_spawn_wait:
+.section .text.std_spawn_wait,"axG",@progbits,std_spawn_wait,comdat
+.globl std_spawn_wait
+std_spawn_wait:
     pushq %r12
     pushq %r13
     pushq %r14
     movq  %rdi, %r12
     movq  %rsi, %r13
     movq  %rdx, %r14
-    movq  $ASMR_STD_SYS_FORK, %rax
+    movq  $STD_SYS_FORK, %rax
     syscall
     cmpq  $0, %rax
     jl    3f
     jnz   1f
     # child
-    movq  $ASMR_STD_SYS_EXECVE, %rax
+    movq  $STD_SYS_EXECVE, %rax
     movq  %r12, %rdi
     movq  %r13, %rsi
     movq  %r14, %rdx
     syscall
-    movq  $ASMR_STD_SYS_EXIT, %rax
+    movq  $STD_SYS_EXIT, %rax
     movq  $127, %rdi
     syscall
 1:
@@ -38,7 +38,7 @@ asmr_std_spawn_wait:
     movq  %rsp, %rsi
     xorq  %rdx, %rdx
     xorq  %r10, %r10
-    movq  $ASMR_STD_SYS_WAIT4, %rax
+    movq  $STD_SYS_WAIT4, %rax
     syscall
     movl  (%rsp), %eax
     shrl  $8, %eax
@@ -51,9 +51,9 @@ asmr_std_spawn_wait:
     ret
 
 # rdi = exe_path, rsi = argv, rdx = envp, rcx = out_buf, r8 = out_cap -> rax = bytes read (NUL-terminated) or -1
-.section .text.asmr_std_spawn_capture,"axG",@progbits,asmr_std_spawn_capture,comdat
-.globl asmr_std_spawn_capture
-asmr_std_spawn_capture:
+.section .text.std_spawn_capture,"axG",@progbits,std_spawn_capture,comdat
+.globl std_spawn_capture
+std_spawn_capture:
     pushq %rbx
     pushq %r12
     pushq %r13
@@ -68,41 +68,41 @@ asmr_std_spawn_capture:
     movq  %r8,  %r13      # out_cap
     decq  %r13            # reserve NUL
 
-    movq  $ASMR_STD_SYS_PIPE, %rax
+    movq  $STD_SYS_PIPE, %rax
     movq  %rsp, %rdi
     syscall
     cmpq  $0, %rax
     jl    9f
 
-    movq  $ASMR_STD_SYS_FORK, %rax
+    movq  $STD_SYS_FORK, %rax
     syscall
     cmpq  $0, %rax
     jl    9f
     jnz   1f
 
     # child: close read end, dup2 write end -> stdout, close write end, execve
-    movq  $ASMR_STD_SYS_CLOSE, %rax
+    movq  $STD_SYS_CLOSE, %rax
     movslq (%rsp), %rdi
     syscall
-    movq  $ASMR_STD_SYS_DUP2, %rax
+    movq  $STD_SYS_DUP2, %rax
     movslq 4(%rsp), %rdi
-    movq  $ASMR_STD_STDOUT, %rsi
+    movq  $STD_STDOUT, %rsi
     syscall
-    movq  $ASMR_STD_SYS_CLOSE, %rax
+    movq  $STD_SYS_CLOSE, %rax
     movslq 4(%rsp), %rdi
     syscall
-    movq  $ASMR_STD_SYS_EXECVE, %rax
+    movq  $STD_SYS_EXECVE, %rax
     movq  8(%rsp), %rdi
     movq  16(%rsp), %rsi
     movq  24(%rsp), %rdx
     syscall
-    movq  $ASMR_STD_SYS_EXIT, %rax
+    movq  $STD_SYS_EXIT, %rax
     movq  $127, %rdi
     syscall
 
 1:
     movq  %rax, %rbx      # child pid
-    movq  $ASMR_STD_SYS_CLOSE, %rax
+    movq  $STD_SYS_CLOSE, %rax
     movslq 4(%rsp), %rdi
     syscall
     movslq (%rsp), %r14   # read fd
@@ -110,7 +110,7 @@ asmr_std_spawn_capture:
 2:
     cmpq  %r13, %r15
     jge   3f
-    movq  $ASMR_STD_SYS_READ, %rax
+    movq  $STD_SYS_READ, %rax
     movq  %r14, %rdi
     leaq  (%r12,%r15,1), %rsi
     movq  %r13, %rdx
@@ -122,7 +122,7 @@ asmr_std_spawn_capture:
     jmp   2b
 3:
     movb  $0, (%r12,%r15,1)
-    movq  $ASMR_STD_SYS_CLOSE, %rax
+    movq  $STD_SYS_CLOSE, %rax
     movq  %r14, %rdi
     syscall
     # wait4
@@ -131,7 +131,7 @@ asmr_std_spawn_capture:
     movq  %rsp, %rsi
     xorq  %rdx, %rdx
     xorq  %r10, %r10
-    movq  $ASMR_STD_SYS_WAIT4, %rax
+    movq  $STD_SYS_WAIT4, %rax
     syscall
     movq  %r15, %rax
     jmp   10f

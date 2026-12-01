@@ -1,12 +1,12 @@
 [package]
-name = "asmr-std"
-version = "0.4.0"
+name = "std"
+version = "0.5.0"
 kind = "lib"
 include = "include"
 src = "src"
 license = "MIT"
-repository = "asmrsh/asmr-std"
-description = "Official standard library for asmr (built on sys-linux & asm-mem: file I/O, hardlink, proc spawn, FNV-1a, hex)"
+repository = "asmrsh/std"
+description = "Official standard library for asmr (built on linux & mem: file I/O, hardlink, proc spawn, FNV-1a, hex)"
 
 [target]
 arch = ["x86_64"]
@@ -15,8 +15,8 @@ os = ["linux"]
 assembler = ["gas"]
 
 [exports]
-prefix = "asmr_std"
+prefix = "std"
 
 [dependencies]
-sys-linux = "^0.1"
-asm-mem = "^0.2"
+linux = "^0.2"
+mem = "^0.3"

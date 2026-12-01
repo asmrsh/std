@@ -1,4 +1,4 @@
-# `asmr-std`
+# `std`
 
 [![Registry](https://img.shields.io/badge/asmr--index-v0.1.0-7c3aed?style=flat-square)](https://asmrsh.github.io/asmr-index)
 [![Arch](https://img.shields.io/badge/arch-x86__64-0ea5e9?style=flat-square)](https://github.com/asmrsh/asmr)
@@ -11,26 +11,26 @@ Official standard library for **[asmr](https://github.com/asmrsh/asmr)** — use
 
 | Header | Exports | Description |
 | --- | --- | --- |
-| `asmr-std/hash.inc` | `asmr_std_fnv1a64_body`, `ASMR_STD_FNV_*` | 64-bit FNV-1a hashing in x86_64 SysV ABI |
-| `asmr-std/hex.inc` | `asmr_std_hex_encode_body`, `asmr_std_hex_rodata` | Branchless lowercase hex encoding |
-| `asmr-std/syscall.inc` | `asmr_std_write`, `asmr_std_exit`, `ASMR_STD_SYS_*` | Linux x86_64 syscall constants & macros |
+| `std/hash.inc` | `std_fnv1a64_body`, `STD_FNV_*` | 64-bit FNV-1a hashing in x86_64 SysV ABI |
+| `std/hex.inc` | `std_hex_encode_body`, `std_hex_rodata` | Branchless lowercase hex encoding |
+| `std/syscall.inc` | `std_write`, `std_exit`, `STD_SYS_*` | Linux x86_64 syscall constants & macros |
 
 ## Usage
 
 ```bash
-asmr add asmr-std
+asmr add std
 ```
 
 ```gas
-.include "asmr-std/syscall.inc"
+.include "std/syscall.inc"
 
 .section .rodata
-msg: .ascii "Hello from asmr-std!\n"
+msg: .ascii "Hello from std!\n"
 .equ msg_len, . - msg
 
 .section .text
 .globl _start
 _start:
-    asmr_std_write $ASMR_STD_STDOUT, msg, $msg_len
-    asmr_std_exit $0
+    std_write $STD_STDOUT, msg, $msg_len
+    std_exit $0
 ```
