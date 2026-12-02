@@ -34,3 +34,7 @@ _start:
     std_write $STD_STDOUT, msg, $msg_len
     std_exit $0
 ```
+
+## Documentation
+
+[Project documentation](https://asmrsh.github.io/std/) is generated from the package manifest and assembly source. Run `asmr docs` to open the same reference locally.
