@@ -9,3 +9,8 @@ cksum = "51c63ec07aa96f83208bec0b8591f106291d3d93fe63b10e0fe97b261791b123"
 version = "0.3.0"
 dl = "https://github.com/asmrsh/mem/releases/download/v0.3.0/mem-0.3.0.tar.gz"
 cksum = "576c52c6a83c2631a21e8de0c2a9900bbb7ea5adb40d513d67beafa008548b43"
+
+[pkg.gas-macros]
+version = "0.1.2"
+dl = "https://github.com/asmrsh/gas-macros/releases/download/v0.1.2/gas-macros-0.1.2.tar.gz"
+cksum = "7b5161c7e0489a72719caf1d8ce423216ab9e19f5b1c9c4c16adc7f525283a65"

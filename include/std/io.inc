@@ -4,11 +4,13 @@
 .ifndef STD_IO_INC
 .equ STD_IO_INC, 1
 
+.include "gas-macros/elf.inc"
+
 .include "std/syscall.inc"
 .include "std/mem.inc"
 
 # rdi = fd, rsi = buf, rdx = len -> rax = bytes written or <0
-.section .text.std_write_all,"axG",@progbits,std_write_all,comdat
+.gas_comdat std_write_all
 .globl std_write_all
 std_write_all:
     pushq %r12
@@ -43,7 +45,7 @@ std_write_all:
     ret
 
 # rdi = NUL-terminated string -> stdout
-.section .text.std_print,"axG",@progbits,std_print,comdat
+.gas_comdat std_print
 .globl std_print
 std_print:
     pushq %rdi
@@ -54,7 +56,7 @@ std_print:
     jmp   std_write_all
 
 # rdi = NUL-terminated string -> stderr
-.section .text.std_eprint,"axG",@progbits,std_eprint,comdat
+.gas_comdat std_eprint
 .globl std_eprint
 std_eprint:
     pushq %rdi
@@ -65,7 +67,7 @@ std_eprint:
     jmp   std_write_all
 
 # rdi = path, rsi = buf, rdx = cap (reserves 1 byte for NUL) -> rax = bytes read or <0
-.section .text.std_read_file,"axG",@progbits,std_read_file,comdat
+.gas_comdat std_read_file
 .globl std_read_file
 std_read_file:
     pushq %r12
@@ -110,7 +112,7 @@ std_read_file:
     ret
 
 # rdi = path, rsi = buf, rdx = len, rcx = open flags -> rax = 0 on success or <0
-.section .text.std_write_file_flags,"axG",@progbits,std_write_file_flags,comdat
+.gas_comdat std_write_file_flags
 .globl std_write_file_flags
 std_write_file_flags:
     pushq %r12
@@ -144,21 +146,21 @@ std_write_file_flags:
     ret
 
 # rdi = path, rsi = buf, rdx = len -> rax = 0 on success or <0
-.section .text.std_write_file,"axG",@progbits,std_write_file,comdat
+.gas_comdat std_write_file
 .globl std_write_file
 std_write_file:
     movq  $(STD_O_WRONLY | STD_O_CREAT | STD_O_TRUNC), %rcx
     jmp   std_write_file_flags
 
 # rdi = path, rsi = buf, rdx = len -> rax = 0 on success or <0
-.section .text.std_append_file,"axG",@progbits,std_append_file,comdat
+.gas_comdat std_append_file
 .globl std_append_file
 std_append_file:
     movq  $(STD_O_WRONLY | STD_O_CREAT | STD_O_APPEND), %rcx
     jmp   std_write_file_flags
 
 # rdi = path -> rax = 1 if exists else 0
-.section .text.std_file_exists,"axG",@progbits,std_file_exists,comdat
+.gas_comdat std_file_exists
 .globl std_file_exists
 std_file_exists:
     subq  $152, %rsp
@@ -172,7 +174,7 @@ std_file_exists:
     ret
 
 # rdi = path -> creates directory and all missing parents (mkdir -p)
-.section .text.std_mkdir_p,"axG",@progbits,std_mkdir_p,comdat
+.gas_comdat std_mkdir_p
 .globl std_mkdir_p
 std_mkdir_p:
     pushq %r12
@@ -213,7 +215,7 @@ std_mkdir_p:
     ret
 
 # rdi = src_path, rsi = dst_path -> hardlink (unlink+link), fallback to copy on EXDEV
-.section .text.std_hardlink_or_copy,"axG",@progbits,std_hardlink_or_copy,comdat
+.gas_comdat std_hardlink_or_copy
 .globl std_hardlink_or_copy
 std_hardlink_or_copy:
     pushq %r12
@@ -282,7 +284,7 @@ std_hardlink_or_copy:
     ret
 
 # rdi = size -> rax = anonymous mmap pointer (or 0 on failure)
-.section .text.std_alloc,"axG",@progbits,std_alloc,comdat
+.gas_comdat std_alloc
 .globl std_alloc
 std_alloc:
     movq  %rdi, %rsi
@@ -310,7 +312,7 @@ std_alloc:
 .Lstd_slash:      .asciz "/"
 
 # rdi = path -> rax = 1 if ends with ".s" or ".inc" else 0
-.section .text.std_is_asm_file,"axG",@progbits,std_is_asm_file,comdat
+.gas_comdat std_is_asm_file
 .globl std_is_asm_file
 std_is_asm_file:
     pushq %rbx
@@ -329,7 +331,7 @@ std_is_asm_file:
 # rdi = path (file or dir), rsi = callback fn(const char *path)
 # Recursively walks directories skipping . / .. / .git / .asmr / target / .agents,
 # invoking callback for every .s / .inc file.
-.section .text.std_walk_asm,"axG",@progbits,std_walk_asm,comdat
+.gas_comdat std_walk_asm
 .globl std_walk_asm
 std_walk_asm:
     pushq %rbp

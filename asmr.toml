@@ -20,3 +20,4 @@ prefix = "std"
 [dependencies]
 linux = "^0.2"
 mem = "^0.3"
+gas-macros = "^0.1.2"

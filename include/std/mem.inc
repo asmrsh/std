@@ -4,54 +4,56 @@
 .ifndef STD_MEM_INC
 .equ STD_MEM_INC, 1
 
+.include "gas-macros/elf.inc"
+
 .include "mem/mem.inc"
 
-.section .text.std_strlen,"axG",@progbits,std_strlen,comdat
+.gas_comdat std_strlen
 .globl std_strlen
 std_strlen:
     jmp  mem_strlen
 
-.section .text.std_memcpy,"axG",@progbits,std_memcpy,comdat
+.gas_comdat std_memcpy
 .globl std_memcpy
 std_memcpy:
     jmp  mem_memcpy
 
-.section .text.std_memset,"axG",@progbits,std_memset,comdat
+.gas_comdat std_memset
 .globl std_memset
 std_memset:
     jmp  mem_memset
 
-.section .text.std_streq,"axG",@progbits,std_streq,comdat
+.gas_comdat std_streq
 .globl std_streq
 std_streq:
     jmp  mem_streq
 
-.section .text.std_starts_with,"axG",@progbits,std_starts_with,comdat
+.gas_comdat std_starts_with
 .globl std_starts_with
 std_starts_with:
     jmp  mem_starts_with
 
-.section .text.std_ends_with,"axG",@progbits,std_ends_with,comdat
+.gas_comdat std_ends_with
 .globl std_ends_with
 std_ends_with:
     jmp  mem_ends_with
 
-.section .text.std_contains_ci,"axG",@progbits,std_contains_ci,comdat
+.gas_comdat std_contains_ci
 .globl std_contains_ci
 std_contains_ci:
     jmp  mem_contains_ci
 
-.section .text.std_strcpy,"axG",@progbits,std_strcpy,comdat
+.gas_comdat std_strcpy
 .globl std_strcpy
 std_strcpy:
     jmp  mem_strcpy
 
-.section .text.std_strcat,"axG",@progbits,std_strcat,comdat
+.gas_comdat std_strcat
 .globl std_strcat
 std_strcat:
     jmp  mem_strcat
 
-.section .text.std_u64_to_dec,"axG",@progbits,std_u64_to_dec,comdat
+.gas_comdat std_u64_to_dec
 .globl std_u64_to_dec
 std_u64_to_dec:
     jmp  mem_u64_to_dec

@@ -4,10 +4,12 @@
 .ifndef STD_PROC_INC
 .equ STD_PROC_INC, 1
 
+.include "gas-macros/elf.inc"
+
 .include "std/syscall.inc"
 
 # rdi = exe_path, rsi = argv, rdx = envp -> rax = child exit code (or <0 on fork error)
-.section .text.std_spawn_wait,"axG",@progbits,std_spawn_wait,comdat
+.gas_comdat std_spawn_wait
 .globl std_spawn_wait
 std_spawn_wait:
     pushq %r12
@@ -51,7 +53,7 @@ std_spawn_wait:
     ret
 
 # rdi = exe_path, rsi = argv, rdx = envp, rcx = out_buf, r8 = out_cap -> rax = bytes read (NUL-terminated) or -1
-.section .text.std_spawn_capture,"axG",@progbits,std_spawn_capture,comdat
+.gas_comdat std_spawn_capture
 .globl std_spawn_capture
 std_spawn_capture:
     pushq %rbx
