@@ -2,9 +2,12 @@
 asmr_lock_version = 2
 
 [pkg.linux]
-version = "0.2.0"
-dl = "https://github.com/asmrsh/linux/releases/download/v0.2.0/linux-0.2.0.tar.gz"
-cksum = "51c63ec07aa96f83208bec0b8591f106291d3d93fe63b10e0fe97b261791b123"
+version = "0.2.1"
+dl = "https://github.com/asmrsh/linux/releases/download/v0.2.1/linux-0.2.1.tar.gz"
+cksum = "555072ad04a734f0a57dc43d90fe5d91805e978bbd62e1851fd64eb7d9a4f1e2"
+
+[pkg.linux.deps]
+gas-macros = "^0.1.2"
 
 [pkg.mem]
 version = "0.3.1"

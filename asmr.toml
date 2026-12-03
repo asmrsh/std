@@ -1,6 +1,6 @@
 [package]
 name = "std"
-version = "0.5.1"
+version = "0.5.2"
 kind = "lib"
 include = "include"
 src = "src"
@@ -23,4 +23,5 @@ mem = "^0.3"
 gas-macros = "^0.1.2"
 
 [reuse]
+constant_prefixes = ["STD_"]
 bundle = true
