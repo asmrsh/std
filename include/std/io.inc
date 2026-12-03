@@ -301,10 +301,12 @@ std_alloc:
 1:
     ret
 
-# Shared strings for std_is_asm_file and std_walk_asm (COMDAT rodata)
-.section .rodata.std_walk_asm,"aG",@progbits,std_walk_asm,comdat
+# Keep suffix tests independent of the recursive walker.
+.section .rodata.std_is_asm_file,"aG",@progbits,std_is_asm_file,comdat
 .Lstd_ext_s:      .asciz ".s"
 .Lstd_ext_inc:    .asciz ".inc"
+
+.section .rodata.std_walk_asm,"aG",@progbits,std_walk_asm,comdat
 .Lstd_skip_git:   .asciz ".git"
 .Lstd_skip_asmr:  .asciz ".asmr"
 .Lstd_skip_tgt:   .asciz "target"
@@ -395,26 +397,13 @@ std_walk_asm:
     je    7f
 4:
     # Skip .git, .asmr, target, .agents
-    movq  (%rsp), %rdi
-    leaq  .Lstd_skip_git(%rip), %rsi
-    call  mem_streq
-    testl %eax, %eax
-    jnz   7f
-    movq  (%rsp), %rdi
-    leaq  .Lstd_skip_asmr(%rip), %rsi
-    call  mem_streq
-    testl %eax, %eax
-    jnz   7f
-    movq  (%rsp), %rdi
-    leaq  .Lstd_skip_tgt(%rip), %rsi
-    call  mem_streq
-    testl %eax, %eax
-    jnz   7f
-    movq  (%rsp), %rdi
-    leaq  .Lstd_skip_ag(%rip), %rsi
-    call  mem_streq
-    testl %eax, %eax
-    jnz   7f
+    .irp entry, git, asmr, tgt, ag
+        movq  (%rsp), %rdi
+        leaq  .Lstd_skip_\entry(%rip), %rsi
+        call  mem_streq
+        testl %eax, %eax
+        jnz   7f
+    .endr
 
     # Build child path at 4096+24(%rsp) (3 pushes = 24 bytes)
     leaq  4120(%rsp), %rdi

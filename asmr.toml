@@ -1,6 +1,6 @@
 [package]
 name = "std"
-version = "0.5.0"
+version = "0.5.1"
 kind = "lib"
 include = "include"
 src = "src"
@@ -21,3 +21,6 @@ prefix = "std"
 linux = "^0.2"
 mem = "^0.3"
 gas-macros = "^0.1.2"
+
+[reuse]
+bundle = true
