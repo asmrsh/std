@@ -37,25 +37,18 @@
 .gas_comdat std_spawn_wait
 .globl std_spawn_wait
 std_spawn_wait: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r10, r11 | ret: rax
-    gas_push r12, r13, r14
-    movq  %rdi, %r12
-    movq  %rsi, %r13
-    movq  %rdx, %r14
     std_fork_branch 3f, 1f
-    # child
-    linux_syscall3 $STD_SYS_EXECVE, %r12, %r13, %r14
+    # fork leaves the three execve arguments in place.
+    linux_syscall0 $STD_SYS_EXECVE
     std_exit $127
 1:
     # parent: wait4(pid, &status, 0, NULL)
-    subq  $16, %rsp
-    movl  $0, (%rsp)
+    pushq $0
     std_wait_pid %rax, %rsp
-    movl  (%rsp), %eax
+    popq  %rax
     shrl  $8, %eax
     andl  $0xff, %eax
-    addq  $16, %rsp
 3:
-    gas_pop r14, r13, r12
     ret
 
 # rdi = exe_path, rsi = argv, rdx = envp, rcx = out_buf, r8 = out_cap -> rax = bytes read (NUL-terminated) or -1
