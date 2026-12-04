@@ -18,10 +18,41 @@ assembler = ["gas"]
 prefix = "std"
 
 [dependencies]
-linux = "^0.2"
-mem = "^0.3"
-gas-macros = "^0.1.3"
+
+[release.dependencies]
+linux = "0.2.1"
+mem = "0.3.1"
+gas-macros = "0.1.9"
 
 [reuse]
 constant_prefixes = ["STD_"]
 bundle = true
+
+[reuse.includes]
+"gas-macros/elf.inc" = [".gas_comdat"]
+"gas-macros/equ.inc" = ["gas_equ"]
+"gas-macros/stack.inc" = ["gas_push", "gas_pop"]
+"linux/syscall.inc" = [
+    "LINUX_CHDIR", "LINUX_CHMOD", "LINUX_CLOSE",
+    "LINUX_DUP2", "LINUX_EXECVE", "LINUX_EXIT",
+    "LINUX_FORK", "LINUX_FSTAT", "LINUX_GETCWD",
+    "LINUX_GETDENTS64", "LINUX_LINK", "LINUX_MKDIR",
+    "LINUX_MMAP", "LINUX_MUNMAP", "LINUX_OPEN",
+    "LINUX_OPENAT", "LINUX_PIPE", "LINUX_READ",
+    "LINUX_READLINK", "LINUX_RENAME", "LINUX_STAT",
+    "LINUX_UNLINK", "LINUX_WAIT4", "LINUX_WRITE",
+]
+"linux/fcntl.inc" = [
+    "LINUX_MAP_ANONYMOUS", "LINUX_MAP_PRIVATE", "LINUX_O_APPEND",
+    "LINUX_O_CREAT", "LINUX_O_DIRECTORY", "LINUX_O_RDONLY",
+    "LINUX_O_RDWR", "LINUX_O_TRUNC", "LINUX_O_WRONLY",
+    "LINUX_PROT_READ", "LINUX_PROT_WRITE", "LINUX_STDERR",
+    "LINUX_STDIN", "LINUX_STDOUT",
+]
+"linux/errno.inc" = []
+"mem/mem.inc" = [
+    "mem_contains_ci", "mem_ends_with", "mem_memcpy",
+    "mem_memset", "mem_starts_with", "mem_strcat",
+    "mem_strcpy", "mem_streq", "mem_strlen",
+    "mem_u64_to_dec",
+]
