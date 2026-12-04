@@ -32,7 +32,7 @@ std_write_all:
 .globl std_print
 std_print:
     pushq %rdi
-    call  std_strlen
+    call  mem_strlen
     movq  %rax, %rdx
     popq  %rsi
     movq  $STD_STDOUT, %rdi
@@ -43,7 +43,7 @@ std_print:
 .globl std_eprint
 std_eprint:
     pushq %rdi
-    call  std_strlen
+    call  mem_strlen
     movq  %rax, %rdx
     popq  %rsi
     movq  $STD_STDERR, %rdi
