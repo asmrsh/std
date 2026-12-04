@@ -27,6 +27,7 @@ gas-macros = "0.1.9"
 [reuse]
 code_fingerprints = true
 macro_fingerprints_with_constants = true
+inline_syscall_wrappers = true
 constant_prefixes = ["STD_"]
 bundle = true
 
