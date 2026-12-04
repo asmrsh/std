@@ -93,7 +93,7 @@ std_write_file_flags: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rd
     call  std_write_all
     pushq %rax
     linux_syscall1 $STD_SYS_CLOSE, %r12
-    popq  %rax
+    gas_pop rax
     testq %rax, %rax
     jl    2f
     xorq  %rax, %rax
@@ -233,7 +233,7 @@ std_alloc: # asmr-api: in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, 
 .gas_comdat std_is_asm_file
 .globl std_is_asm_file
 std_is_asm_file:
-    pushq %rbx
+    gas_push rbx
     movq  %rdi, %rbx
     leaq  .Lstd_ext_s(%rip), %rsi
     call  mem_ends_with
@@ -243,7 +243,7 @@ std_is_asm_file:
     leaq  .Lstd_ext_inc(%rip), %rsi
     call  mem_ends_with
 1:
-    popq  %rbx
+    gas_pop rbx
     ret
 
 # rdi = path (file or dir), rsi = callback fn(const char *path)
@@ -252,7 +252,7 @@ std_is_asm_file:
 .gas_comdat std_walk_asm
 .globl std_walk_asm
 std_walk_asm:
-    pushq %rbp
+    gas_push rbp
     movq  %rsp, %rbp
     gas_push rbx, r12, r13, r14, r15
     subq  $4616, %rsp              # [0..4095]=dirent buf, [4096..4607]=child path

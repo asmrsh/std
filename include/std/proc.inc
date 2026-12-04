@@ -43,7 +43,7 @@ std_spawn_wait: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi
     # parent: wait4(pid, &status, 0, NULL)
     pushq $0
     std_wait_pid %rax, %rsp
-    popq  %rax
+    gas_pop rax
     shrl  $8, %eax
     andl  $0xff, %eax
 3:
