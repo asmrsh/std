@@ -11,9 +11,12 @@
 .include "std/syscall.inc"
 .include "std/mem.inc"
 
+.globl std_write_all, std_print, std_eprint, std_read_file, std_write_file_flags
+.globl std_write_file, std_append_file, std_file_exists, std_mkdir_p, std_hardlink_or_copy
+.globl std_alloc, std_is_asm_file, std_walk_asm
+
 # rdi = fd, rsi = buf, rdx = len -> rax = bytes written or <0
 .gas_comdat std_write_all
-.globl std_write_all
 std_write_all: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
     gas_push r12, r13, r14, r15
     movq  %rdi, %r12
@@ -39,19 +42,16 @@ std_write_all: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi,
 .endm
 
 .gas_comdat std_print
-.globl std_print
 std_print: # asmr-api: in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
     std_print_fd STD_STDOUT
 
 .gas_comdat std_eprint
-.globl std_eprint
 std_eprint: # asmr-api: in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
     std_print_fd STD_STDERR
 .purgem std_print_fd
 
 # rdi = path, rsi = buf, rdx = cap (reserves 1 byte for NUL) -> rax = bytes read or <0
 .gas_comdat std_read_file
-.globl std_read_file
 std_read_file: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
     gas_push r12, r13, r14, r15
     movq  %rsi, %r13
@@ -76,7 +76,6 @@ std_read_file: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi,
 
 # rdi = path, rsi = buf, rdx = len, rcx = open flags -> rax = 0 on success or <0
 .gas_comdat std_write_file_flags
-.globl std_write_file_flags
 std_write_file_flags: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
     gas_push r12, r13, r14
     movq  %rsi, %r13
@@ -103,21 +102,18 @@ std_write_file_flags: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rd
 
 # rdi = path, rsi = buf, rdx = len -> rax = 0 on success or <0
 .gas_comdat std_write_file
-.globl std_write_file
 std_write_file: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
     movq  $(STD_O_WRONLY | STD_O_CREAT | STD_O_TRUNC), %rcx
     jmp   std_write_file_flags
 
 # rdi = path, rsi = buf, rdx = len -> rax = 0 on success or <0
 .gas_comdat std_append_file
-.globl std_append_file
 std_append_file: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
     movq  $(STD_O_WRONLY | STD_O_CREAT | STD_O_APPEND), %rcx
     jmp   std_write_file_flags
 
 # rdi = path -> rax = 1 if exists else 0
 .gas_comdat std_file_exists
-.globl std_file_exists
 std_file_exists: # asmr-api: in: rdi | clobber: rax, rcx, rsi, r11 | ret: rax
     subq  $152, %rsp
     movq  $STD_SYS_STAT, %rax
@@ -131,7 +127,6 @@ std_file_exists: # asmr-api: in: rdi | clobber: rax, rcx, rsi, r11 | ret: rax
 
 # rdi = path -> creates directory and all missing parents (mkdir -p)
 .gas_comdat std_mkdir_p
-.globl std_mkdir_p
 std_mkdir_p:
     gas_push r12, r13
     subq  $1024, %rsp
@@ -164,7 +159,6 @@ std_mkdir_p:
 
 # rdi = src_path, rsi = dst_path -> hardlink (unlink+link), fallback to copy on EXDEV
 .gas_comdat std_hardlink_or_copy
-.globl std_hardlink_or_copy
 std_hardlink_or_copy:
     gas_push r12, r13, r14, r15
     movq  %rdi, %r12
@@ -207,7 +201,6 @@ std_hardlink_or_copy:
 
 # rdi = size -> rax = anonymous mmap pointer (or 0 on failure)
 .gas_comdat std_alloc
-.globl std_alloc
 std_alloc: # asmr-api: in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
     movq  %rdi, %rsi
     gas_mmap_rw %rsi
@@ -231,7 +224,6 @@ std_alloc: # asmr-api: in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, 
 
 # rdi = path -> rax = 1 if ends with ".s" or ".inc" else 0
 .gas_comdat std_is_asm_file
-.globl std_is_asm_file
 std_is_asm_file:
     gas_push rbx
     movq  %rdi, %rbx
@@ -250,7 +242,6 @@ std_is_asm_file:
 # Recursively walks directories skipping . / .. / .git / .asmr / target / .agents,
 # invoking callback for every .s / .inc file.
 .gas_comdat std_walk_asm
-.globl std_walk_asm
 std_walk_asm:
     gas_push rbp
     movq  %rsp, %rbp
