@@ -17,20 +17,13 @@ std_spawn_wait:
     movq  %rdi, %r12
     movq  %rsi, %r13
     movq  %rdx, %r14
-    movq  $STD_SYS_FORK, %rax
-    syscall
+    linux_syscall0 $STD_SYS_FORK
     cmpq  $0, %rax
     jl    3f
     jnz   1f
     # child
-    movq  $STD_SYS_EXECVE, %rax
-    movq  %r12, %rdi
-    movq  %r13, %rsi
-    movq  %r14, %rdx
-    syscall
-    movq  $STD_SYS_EXIT, %rax
-    movq  $127, %rdi
-    syscall
+    linux_syscall3 $STD_SYS_EXECVE, %r12, %r13, %r14
+    std_exit $127
 1:
     # parent: wait4(pid, &status, 0, NULL)
     subq  $16, %rsp
@@ -39,8 +32,7 @@ std_spawn_wait:
     movq  %rsp, %rsi
     xorq  %rdx, %rdx
     xorq  %r10, %r10
-    movq  $STD_SYS_WAIT4, %rax
-    syscall
+    linux_syscall0 $STD_SYS_WAIT4
     movl  (%rsp), %eax
     shrl  $8, %eax
     andl  $0xff, %eax
@@ -69,8 +61,7 @@ std_spawn_capture:
     cmpq  $0, %rax
     jl    9f
 
-    movq  $STD_SYS_FORK, %rax
-    syscall
+    linux_syscall0 $STD_SYS_FORK
     cmpq  $0, %rax
     jl    9f
     jnz   1f
@@ -86,14 +77,8 @@ std_spawn_capture:
     movq  $STD_SYS_CLOSE, %rax
     movslq 4(%rsp), %rdi
     syscall
-    movq  $STD_SYS_EXECVE, %rax
-    movq  8(%rsp), %rdi
-    movq  16(%rsp), %rsi
-    movq  24(%rsp), %rdx
-    syscall
-    movq  $STD_SYS_EXIT, %rax
-    movq  $127, %rdi
-    syscall
+    linux_syscall3 $STD_SYS_EXECVE, 8(%rsp), 16(%rsp), 24(%rsp)
+    std_exit $127
 
 1:
     movq  %rax, %rbx      # child pid
@@ -117,17 +102,14 @@ std_spawn_capture:
     jmp   2b
 3:
     movb  $0, (%r12,%r15,1)
-    movq  $STD_SYS_CLOSE, %rax
-    movq  %r14, %rdi
-    syscall
+    linux_syscall1 $STD_SYS_CLOSE, %r14
     # wait4
     movl  $0, (%rsp)
     movq  %rbx, %rdi
     movq  %rsp, %rsi
     xorq  %rdx, %rdx
     xorq  %r10, %r10
-    movq  $STD_SYS_WAIT4, %rax
-    syscall
+    linux_syscall0 $STD_SYS_WAIT4
     movq  %r15, %rax
     jmp   10f
 9:

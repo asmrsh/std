@@ -92,9 +92,7 @@ std_read_file:
     jmp   1b
 2:
     movb  $0, (%r13,%r15,1)
-    movq  $STD_SYS_CLOSE, %rax
-    movq  %r12, %rdi
-    syscall
+    linux_syscall1 $STD_SYS_CLOSE, %r12
     movq  %r15, %rax
 3:
     gas_pop r15, r14, r13, r12
@@ -119,9 +117,7 @@ std_write_file_flags:
     movq  %r14, %rdx
     call  std_write_all
     pushq %rax
-    movq  $STD_SYS_CLOSE, %rax
-    movq  %r12, %rdi
-    syscall
+    linux_syscall1 $STD_SYS_CLOSE, %r12
     popq  %rax
     cmpq  $0, %rax
     jl    2f
@@ -179,19 +175,13 @@ std_mkdir_p:
     cmpl   $'/', %eax
     jne    11f
     movb   $0, (%r13)
-    movq   $STD_SYS_MKDIR, %rax
-    movq   %r12, %rdi
-    movq   $0755, %rsi
-    syscall
+    linux_syscall2 $STD_SYS_MKDIR, %r12, $0755
     movb   $'/', (%r13)
 11:
     incq   %r13
     jmp    1b
 2:
-    movq   $STD_SYS_MKDIR, %rax
-    movq   %r12, %rdi
-    movq   $0755, %rsi
-    syscall
+    linux_syscall2 $STD_SYS_MKDIR, %r12, $0755
     xorq   %rax, %rax
     addq   $1024, %rsp
     gas_pop r13, r12
@@ -205,14 +195,9 @@ std_hardlink_or_copy:
     movq  %rdi, %r12
     movq  %rsi, %r13
     # remove existing dst
-    movq  $STD_SYS_UNLINK, %rax
-    movq  %r13, %rdi
-    syscall
+    linux_syscall1 $STD_SYS_UNLINK, %r13
     # try hardlink
-    movq  $STD_SYS_LINK, %rax
-    movq  %r12, %rdi
-    movq  %r13, %rsi
-    syscall
+    linux_syscall2 $STD_SYS_LINK, %r12, %r13
     testq %rax, %rax
     jz    3f
     # fallback: copy via 8KB stack buffer
@@ -224,11 +209,7 @@ std_hardlink_or_copy:
     cmpq  $0, %rax
     jl    3f
     movq  %rax, %r14
-    movq  $STD_SYS_OPEN, %rax
-    movq  %r13, %rdi
-    movq  $(STD_O_WRONLY | STD_O_CREAT | STD_O_TRUNC), %rsi
-    movq  $0644, %rdx
-    syscall
+    linux_syscall3 $STD_SYS_OPEN, %r13, $(STD_O_WRONLY | STD_O_CREAT | STD_O_TRUNC), $0644
     cmpq  $0, %rax
     jl    2f
     movq  %rax, %r15
@@ -248,13 +229,9 @@ std_hardlink_or_copy:
     jmp   1b
 11:
     addq  $4096, %rsp
-    movq  $STD_SYS_CLOSE, %rax
-    movq  %r15, %rdi
-    syscall
+    linux_syscall1 $STD_SYS_CLOSE, %r15
 2:
-    movq  $STD_SYS_CLOSE, %rax
-    movq  %r14, %rdi
-    syscall
+    linux_syscall1 $STD_SYS_CLOSE, %r14
     xorq  %rax, %rax
 3:
     gas_pop r15, r14, r13, r12
@@ -270,8 +247,7 @@ std_alloc:
     movq  $(STD_MAP_PRIVATE | STD_MAP_ANONYMOUS), %r10
     movq  $-1, %r8
     xorq  %r9, %r9
-    movq  $STD_SYS_MMAP, %rax
-    syscall
+    linux_syscall0 $STD_SYS_MMAP
     cmpq  $-4095, %rax
     jb    1f
     xorq  %rax, %rax
@@ -413,9 +389,7 @@ std_walk_asm:
     addq  %rax, %rbx
     jmp   3b
 8:
-    movq  $STD_SYS_CLOSE, %rax
-    movq  %r14, %rdi
-    syscall
+    linux_syscall1 $STD_SYS_CLOSE, %r14
 9:
     addq  $4616, %rsp
     gas_pop r15, r14, r13, r12, rbx, rbp

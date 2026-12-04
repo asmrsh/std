@@ -41,6 +41,7 @@ bundle = true
     "LINUX_OPENAT", "LINUX_PIPE", "LINUX_READ",
     "LINUX_READLINK", "LINUX_RENAME", "LINUX_STAT",
     "LINUX_UNLINK", "LINUX_WAIT4", "LINUX_WRITE",
+    "linux_syscall0", "linux_syscall1", "linux_syscall2", "linux_syscall3",
 ]
 "linux/fcntl.inc" = [
     "LINUX_MAP_ANONYMOUS", "LINUX_MAP_PRIVATE", "LINUX_O_APPEND",
