@@ -55,9 +55,7 @@ std_spawn_capture:
     movq  %r8,  %r13      # out_cap
     decq  %r13            # reserve NUL
 
-    movq  $STD_SYS_PIPE, %rax
-    movq  %rsp, %rdi
-    syscall
+    linux_syscall1 $STD_SYS_PIPE, %rsp
     cmpq  $0, %rax
     jl    9f
 

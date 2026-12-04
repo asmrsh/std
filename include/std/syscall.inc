@@ -37,9 +37,7 @@ gas_equ STD_MAP_, "PRIVATE, LINUX_MAP_PRIVATE", "ANONYMOUS, LINUX_MAP_ANONYMOUS"
 .endm
 
 .macro std_exit code
-    movq $LINUX_EXIT, %rax
-    movq \code, %rdi
-    syscall
+    linux_syscall1 $LINUX_EXIT, \code
 .endm
 
 .endif

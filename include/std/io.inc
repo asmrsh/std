@@ -215,11 +215,7 @@ std_hardlink_or_copy:
     movq  %rax, %r15
     subq  $4096, %rsp
 1:
-    movq  $STD_SYS_READ, %rax
-    movq  %r14, %rdi
-    movq  %rsp, %rsi
-    movq  $4096, %rdx
-    syscall
+    linux_syscall3 $STD_SYS_READ, %r14, %rsp, $4096
     cmpq  $0, %rax
     jle   11f
     movq  %r15, %rdi
@@ -315,11 +311,7 @@ std_walk_asm:
 1:
     movq  %rax, %r14               # dir fd
 2:
-    movq  $STD_SYS_GETDENTS64, %rax
-    movq  %r14, %rdi
-    movq  %rsp, %rsi
-    movq  $4096, %rdx
-    syscall
+    linux_syscall3 $STD_SYS_GETDENTS64, %r14, %rsp, $4096
     cmpq  $0, %rax
     jle   8f
     movq  %rax, %r15               # bytes read
