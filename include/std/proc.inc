@@ -31,9 +31,10 @@
     jnz   \parent
 .endm
 
+.globl std_spawn_wait, std_spawn_capture
+
 # rdi = exe_path, rsi = argv, rdx = envp -> rax = child exit code (or <0 on fork error)
 .gas_comdat std_spawn_wait
-.globl std_spawn_wait
 std_spawn_wait: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r10, r11 | ret: rax
     std_fork_branch 3f, 1f
     # fork leaves the three execve arguments in place.
@@ -51,7 +52,6 @@ std_spawn_wait: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi
 
 # rdi = exe_path, rsi = argv, rdx = envp, rcx = out_buf, r8 = out_cap -> rax = bytes read (NUL-terminated) or -1
 .gas_comdat std_spawn_capture
-.globl std_spawn_capture
 std_spawn_capture: # asmr-api: in: rdi, rsi, rdx, rcx, r8 | clobber: rax, rcx, rdx, rsi, rdi, r10, r11 | ret: rax
     gas_push rbx, r12, r13, r14, r15
     subq  $32, %rsp
