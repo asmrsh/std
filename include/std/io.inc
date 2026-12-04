@@ -322,16 +322,16 @@ std_walk_asm:
         jnz   7f
     .endr
 
-    # Build child path at 4096+24(%rsp) (3 pushes = 24 bytes)
+    # Build the child path using the returned terminator.
     leaq  4120(%rsp), %rdi
     movq  %r12, %rsi
     call  mem_strcpy
-    leaq  4120(%rsp), %rdi
+    movq  %rax, %rdi
     leaq  .Lstd_slash(%rip), %rsi
-    call  mem_strcat
-    leaq  4120(%rsp), %rdi
+    call  mem_strcpy
+    movq  %rax, %rdi
     movq  (%rsp), %rsi
-    call  mem_strcat
+    call  mem_strcpy
 
     movq  8(%rsp), %rdx            # d_type
     cmpq  $4, %rdx                 # DT_DIR
