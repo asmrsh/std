@@ -14,6 +14,13 @@ Official standard library for **[asmr](https://github.com/asmrsh/asmr)** — use
 | `std/hash.inc` | `std_fnv1a64_body`, `STD_FNV_*` | 64-bit FNV-1a hashing in x86_64 SysV ABI |
 | `std/hex.inc` | `std_hex_encode_body`, `std_hex_rodata` | Branchless lowercase hex encoding |
 | `std/syscall.inc` | `std_write`, `std_exit`, `std_transfer_loop`, `STD_SYS_*` | Linux x86_64 syscall constants & macros |
+| `std/proc.inc` | `std_wait_pid`, `std_spawn_wait`, `std_spawn_capture` | Process spawning and child status collection |
+
+`std_wait_pid pid, status` takes a PID and a pointer to a 32-bit wait status.
+Keep the status operand independent of `%rdi`, which receives the PID first.
+The macro leaves the raw kernel result in `%rax`. Check it before reading
+the status slot. It is available as a single sparse import, `std::std_wait_pid`,
+in releases that export it.
 
 ## Usage
 
