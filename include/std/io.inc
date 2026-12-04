@@ -299,9 +299,7 @@ std_walk_asm:
     movzwl 16(%rcx), %eax          # d_reclen
     movzbl 18(%rcx), %edx          # d_type
     leaq  19(%rcx), %rdi           # d_name
-    pushq %rax                     # save d_reclen
-    pushq %rdx                     # save d_type
-    pushq %rdi                     # save d_name
+    gas_push rax, rdx, rdi         # save d_reclen, d_type, d_name
 
     # Skip "." and ".."
     cmpb  $'.', (%rdi)

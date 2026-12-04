@@ -26,6 +26,13 @@
     syscall
 .endm
 
+.macro std_fork_branch failed, parent
+    linux_syscall0 $STD_SYS_FORK
+    cmpq  $0, %rax
+    jl    \failed
+    jnz   \parent
+.endm
+
 # rdi = exe_path, rsi = argv, rdx = envp -> rax = child exit code (or <0 on fork error)
 .gas_comdat std_spawn_wait
 .globl std_spawn_wait
@@ -34,10 +41,7 @@ std_spawn_wait: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi
     movq  %rdi, %r12
     movq  %rsi, %r13
     movq  %rdx, %r14
-    linux_syscall0 $STD_SYS_FORK
-    cmpq  $0, %rax
-    jl    3f
-    jnz   1f
+    std_fork_branch 3f, 1f
     # child
     linux_syscall3 $STD_SYS_EXECVE, %r12, %r13, %r14
     std_exit $127
@@ -72,10 +76,7 @@ std_spawn_capture: # asmr-api: in: rdi, rsi, rdx, rcx, r8 | clobber: rax, rcx, r
     cmpq  $0, %rax
     jl    9f
 
-    linux_syscall0 $STD_SYS_FORK
-    cmpq  $0, %rax
-    jl    9f
-    jnz   1f
+    std_fork_branch 9f, 1f
 
     # child: close read end, dup2 write end -> stdout, close write end, execve
     std_close_pipe_end (%rsp)
@@ -109,5 +110,6 @@ std_spawn_capture: # asmr-api: in: rdi, rsi, rdx, rcx, r8 | clobber: rax, rcx, r
     ret
 
 .purgem std_close_pipe_end
+.purgem std_fork_branch
 .text
 .endif
