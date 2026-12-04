@@ -34,6 +34,7 @@ bundle = true
 [reuse.includes]
 "gas-macros/elf.inc" = [".gas_comdat", ".gas_rodata_comdat"]
 "gas-macros/equ.inc" = ["gas_equ"]
+"gas-macros/mmap.inc" = ["gas_mmap_rw"]
 "gas-macros/stack.inc" = ["gas_push", "gas_pop"]
 "linux/syscall.inc" = [
     "LINUX_CHDIR", "LINUX_CHMOD", "LINUX_CLOSE",

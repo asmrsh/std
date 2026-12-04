@@ -6,6 +6,7 @@
 .include "gas-macros/stack.inc"
 
 .include "gas-macros/elf.inc"
+.include "gas-macros/mmap.inc"
 
 .include "std/syscall.inc"
 .include "std/mem.inc"
@@ -208,14 +209,9 @@ std_hardlink_or_copy:
 # rdi = size -> rax = anonymous mmap pointer (or 0 on failure)
 .gas_comdat std_alloc
 .globl std_alloc
-std_alloc:
+std_alloc: # asmr-api: in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
     movq  %rdi, %rsi
-    xorq  %rdi, %rdi
-    movq  $(STD_PROT_READ | STD_PROT_WRITE), %rdx
-    movq  $(STD_MAP_PRIVATE | STD_MAP_ANONYMOUS), %r10
-    movq  $-1, %r8
-    xorq  %r9, %r9
-    linux_syscall0 $STD_SYS_MMAP
+    gas_mmap_rw %rsi
     cmpq  $-4095, %rax
     jb    1f
     xorq  %rax, %rax

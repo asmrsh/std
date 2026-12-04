@@ -21,9 +21,8 @@
 .endm
 
 .macro std_close_pipe_end address
-    movq  $STD_SYS_CLOSE, %rax
     movslq \address, %rdi
-    syscall
+    linux_syscall0 $STD_SYS_CLOSE
 .endm
 
 .macro std_fork_branch failed, parent
@@ -73,10 +72,9 @@ std_spawn_capture: # asmr-api: in: rdi, rsi, rdx, rcx, r8 | clobber: rax, rcx, r
 
     # child: close read end, dup2 write end -> stdout, close write end, execve
     std_close_pipe_end (%rsp)
-    movq  $STD_SYS_DUP2, %rax
     movslq 4(%rsp), %rdi
     movq  $STD_STDOUT, %rsi
-    syscall
+    linux_syscall0 $STD_SYS_DUP2
     std_close_pipe_end 4(%rsp)
     linux_syscall3 $STD_SYS_EXECVE, 8(%rsp), 16(%rsp), 24(%rsp)
     std_exit $127
