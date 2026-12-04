@@ -3,6 +3,7 @@
 
 .ifndef STD_PROC_INC
 .equ STD_PROC_INC, 1
+.include "gas-macros/stack.inc"
 
 .include "gas-macros/elf.inc"
 
@@ -12,9 +13,7 @@
 .gas_comdat std_spawn_wait
 .globl std_spawn_wait
 std_spawn_wait:
-    pushq %r12
-    pushq %r13
-    pushq %r14
+    gas_push r12, r13, r14
     movq  %rdi, %r12
     movq  %rsi, %r13
     movq  %rdx, %r14
@@ -47,20 +46,14 @@ std_spawn_wait:
     andl  $0xff, %eax
     addq  $16, %rsp
 3:
-    popq  %r14
-    popq  %r13
-    popq  %r12
+    gas_pop r14, r13, r12
     ret
 
 # rdi = exe_path, rsi = argv, rdx = envp, rcx = out_buf, r8 = out_cap -> rax = bytes read (NUL-terminated) or -1
 .gas_comdat std_spawn_capture
 .globl std_spawn_capture
 std_spawn_capture:
-    pushq %rbx
-    pushq %r12
-    pushq %r13
-    pushq %r14
-    pushq %r15
+    gas_push rbx, r12, r13, r14, r15
     subq  $32, %rsp
     # save args: [rsp+0..8]=pipefd, [rsp+8]=exe, [rsp+16]=argv, [rsp+24]=envp
     movq  %rdi, 8(%rsp)
@@ -141,11 +134,7 @@ std_spawn_capture:
     movq  $-1, %rax
 10:
     addq  $32, %rsp
-    popq  %r15
-    popq  %r14
-    popq  %r13
-    popq  %r12
-    popq  %rbx
+    gas_pop r15, r14, r13, r12, rbx
     ret
 
 .text

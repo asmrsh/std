@@ -3,6 +3,7 @@
 
 .ifndef STD_IO_INC
 .equ STD_IO_INC, 1
+.include "gas-macros/stack.inc"
 
 .include "gas-macros/elf.inc"
 
@@ -13,10 +14,7 @@
 .gas_comdat std_write_all
 .globl std_write_all
 std_write_all:
-    pushq %r12
-    pushq %r13
-    pushq %r14
-    pushq %r15
+    gas_push r12, r13, r14, r15
     movq  %rdi, %r12
     movq  %rsi, %r13
     movq  %rdx, %r14
@@ -38,10 +36,7 @@ std_write_all:
     movq  %rax, %r15
 3:
     movq  %r15, %rax
-    popq  %r15
-    popq  %r14
-    popq  %r13
-    popq  %r12
+    gas_pop r15, r14, r13, r12
     ret
 
 # rdi = NUL-terminated string -> stdout
@@ -70,10 +65,7 @@ std_eprint:
 .gas_comdat std_read_file
 .globl std_read_file
 std_read_file:
-    pushq %r12
-    pushq %r13
-    pushq %r14
-    pushq %r15
+    gas_push r12, r13, r14, r15
     movq  %rsi, %r13
     movq  %rdx, %r14
     decq  %r14
@@ -105,19 +97,14 @@ std_read_file:
     syscall
     movq  %r15, %rax
 3:
-    popq  %r15
-    popq  %r14
-    popq  %r13
-    popq  %r12
+    gas_pop r15, r14, r13, r12
     ret
 
 # rdi = path, rsi = buf, rdx = len, rcx = open flags -> rax = 0 on success or <0
 .gas_comdat std_write_file_flags
 .globl std_write_file_flags
 std_write_file_flags:
-    pushq %r12
-    pushq %r13
-    pushq %r14
+    gas_push r12, r13, r14
     movq  %rsi, %r13
     movq  %rdx, %r14
     movq  $STD_SYS_OPEN, %rax
@@ -140,9 +127,7 @@ std_write_file_flags:
     jl    2f
     xorq  %rax, %rax
 2:
-    popq  %r14
-    popq  %r13
-    popq  %r12
+    gas_pop r14, r13, r12
     ret
 
 # rdi = path, rsi = buf, rdx = len -> rax = 0 on success or <0
@@ -177,8 +162,7 @@ std_file_exists:
 .gas_comdat std_mkdir_p
 .globl std_mkdir_p
 std_mkdir_p:
-    pushq %r12
-    pushq %r13
+    gas_push r12, r13
     subq  $1024, %rsp
     movq  %rdi, %rsi
     movq  %rsp, %rdi
@@ -210,18 +194,14 @@ std_mkdir_p:
     syscall
     xorq   %rax, %rax
     addq   $1024, %rsp
-    popq   %r13
-    popq   %r12
+    gas_pop r13, r12
     ret
 
 # rdi = src_path, rsi = dst_path -> hardlink (unlink+link), fallback to copy on EXDEV
 .gas_comdat std_hardlink_or_copy
 .globl std_hardlink_or_copy
 std_hardlink_or_copy:
-    pushq %r12
-    pushq %r13
-    pushq %r14
-    pushq %r15
+    gas_push r12, r13, r14, r15
     movq  %rdi, %r12
     movq  %rsi, %r13
     # remove existing dst
@@ -277,10 +257,7 @@ std_hardlink_or_copy:
     syscall
     xorq  %rax, %rax
 3:
-    popq  %r15
-    popq  %r14
-    popq  %r13
-    popq  %r12
+    gas_pop r15, r14, r13, r12
     ret
 
 # rdi = size -> rax = anonymous mmap pointer (or 0 on failure)
@@ -338,11 +315,7 @@ std_is_asm_file:
 std_walk_asm:
     pushq %rbp
     movq  %rsp, %rbp
-    pushq %rbx
-    pushq %r12
-    pushq %r13
-    pushq %r14
-    pushq %r15
+    gas_push rbx, r12, r13, r14, r15
     subq  $4616, %rsp              # [0..4095]=dirent buf, [4096..4607]=child path
     movq  %rdi, %r12               # dir/file path
     movq  %rsi, %r13               # callback
@@ -436,9 +409,7 @@ std_walk_asm:
     movq  %r13, %rsi
     call  std_walk_asm
 7:
-    popq  %rdi
-    popq  %rdx
-    popq  %rax
+    gas_pop rdi, rdx, rax
     addq  %rax, %rbx
     jmp   3b
 8:
@@ -447,12 +418,7 @@ std_walk_asm:
     syscall
 9:
     addq  $4616, %rsp
-    popq  %r15
-    popq  %r14
-    popq  %r13
-    popq  %r12
-    popq  %rbx
-    popq  %rbp
+    gas_pop r15, r14, r13, r12, rbx, rbp
     ret
 
 .text
