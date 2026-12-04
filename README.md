@@ -13,7 +13,7 @@ Official standard library for **[asmr](https://github.com/asmrsh/asmr)** — use
 | --- | --- | --- |
 | `std/hash.inc` | `std_fnv1a64_body`, `STD_FNV_*` | 64-bit FNV-1a hashing in x86_64 SysV ABI |
 | `std/hex.inc` | `std_hex_encode_body`, `std_hex_rodata` | Branchless lowercase hex encoding |
-| `std/syscall.inc` | `std_write`, `std_exit`, `STD_SYS_*` | Linux x86_64 syscall constants & macros |
+| `std/syscall.inc` | `std_write`, `std_exit`, `std_transfer_loop`, `STD_SYS_*` | Linux x86_64 syscall constants & macros |
 
 ## Usage
 

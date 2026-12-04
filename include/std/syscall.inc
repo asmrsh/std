@@ -40,4 +40,23 @@ gas_equ STD_MAP_, "PRIVATE, LINUX_MAP_PRIVATE", "ANONYMOUS, LINUX_MAP_ANONYMOUS"
     linux_syscall1 $LINUX_EXIT, \code
 .endm
 
+# Read/write buf[offset:limit] until full (done) or %rax <= 0 (stopped).
+# Pass fd, buf, offset and limit in distinct callee-saved registers.
+# Updates offset and clobbers %rax, %rdi, %rsi, %rdx, %rcx, %r11 and flags.
+.macro std_transfer_loop nr, fd, buf, offset, limit, done, stopped
+.Lstd_transfer_\@:
+    cmpq  \limit, \offset
+    jge   \done
+    movq  \nr, %rax
+    movq  \fd, %rdi
+    leaq  (\buf,\offset,1), %rsi
+    movq  \limit, %rdx
+    subq  \offset, %rdx
+    syscall
+    cmpq  $0, %rax
+    jle   \stopped
+    addq  %rax, \offset
+    jmp   .Lstd_transfer_\@
+.endm
+
 .endif

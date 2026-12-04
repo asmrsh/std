@@ -85,19 +85,7 @@ std_spawn_capture:
     syscall
     movslq (%rsp), %r14   # read fd
     xorq  %r15, %r15      # total read
-2:
-    cmpq  %r13, %r15
-    jge   3f
-    movq  $STD_SYS_READ, %rax
-    movq  %r14, %rdi
-    leaq  (%r12,%r15,1), %rsi
-    movq  %r13, %rdx
-    subq  %r15, %rdx
-    syscall
-    cmpq  $0, %rax
-    jle   3f
-    addq  %rax, %r15
-    jmp   2b
+    std_transfer_loop $STD_SYS_READ, %r14, %r12, %r15, %r13, 3f, 3f
 3:
     movb  $0, (%r12,%r15,1)
     linux_syscall1 $STD_SYS_CLOSE, %r14

@@ -19,19 +19,7 @@ std_write_all:
     movq  %rsi, %r13
     movq  %rdx, %r14
     xorq  %r15, %r15
-1:
-    cmpq  %r14, %r15
-    jge   3f
-    movq  $STD_SYS_WRITE, %rax
-    movq  %r12, %rdi
-    leaq  (%r13,%r15,1), %rsi
-    movq  %r14, %rdx
-    subq  %r15, %rdx
-    syscall
-    cmpq  $0, %rax
-    jle   2f
-    addq  %rax, %r15
-    jmp   1b
+    std_transfer_loop $STD_SYS_WRITE, %r12, %r13, %r15, %r14, 3f, 2f
 2:
     movq  %rax, %r15
 3:
@@ -77,19 +65,7 @@ std_read_file:
     jl    3f
     movq  %rax, %r12
     xorq  %r15, %r15
-1:
-    cmpq  %r14, %r15
-    jge   2f
-    movq  $STD_SYS_READ, %rax
-    movq  %r12, %rdi
-    leaq  (%r13,%r15,1), %rsi
-    movq  %r14, %rdx
-    subq  %r15, %rdx
-    syscall
-    cmpq  $0, %rax
-    jle   2f
-    addq  %rax, %r15
-    jmp   1b
+    std_transfer_loop $STD_SYS_READ, %r12, %r13, %r15, %r14, 2f, 2f
 2:
     movb  $0, (%r13,%r15,1)
     linux_syscall1 $STD_SYS_CLOSE, %r12
