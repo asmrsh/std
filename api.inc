@@ -2,30 +2,30 @@
 .ifndef ASMR_API_INC
 .equ ASMR_API_INC, 1
 
-.extern std_spawn_wait          # in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r10, r11 | ret: rax
-.extern std_spawn_capture       # in: rdi, rsi, rdx, rcx, r8 | clobber: rax, rcx, rdx, rsi, rdi, r10, r11 | ret: rax
-.extern std_strlen              # in: rdi | clobber: rax | ret: rax
-.extern std_memcpy              # in: rdi, rsi, rdx | clobber: rax, rcx, rsi, rdi | ret: rax
-.extern std_memset              # in: rdi, rsi, rdx | clobber: rax, rcx, rsi, rdi, r8 | ret: rax
-.extern std_streq               # in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
-.extern std_starts_with         # in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
-.extern std_ends_with           # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9 | ret: rax
-.extern std_contains_ci         # in: rdi, rsi | clobber: rax, rcx, rdi, r8, r9 | ret: rax
-.extern std_strcpy              # in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
-.extern std_strcat              # in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
-.extern std_u64_to_dec          # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8 | ret: rax
-.extern std_write_all           # in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
-.extern std_print               # in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
-.extern std_eprint              # in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
-.extern std_read_file           # in: rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
-.extern std_write_file_flags    # in: rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
-.extern std_write_file          # in: none | clobber: rcx | ret: void
-.extern std_append_file         # in: none | clobber: rcx | ret: void
-.extern std_file_exists         # in: none | clobber: rax, rcx, rsi, r11 | ret: rax
-.extern std_mkdir_p             # in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
-.extern std_hardlink_or_copy    # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
-.extern std_alloc               # in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
-.extern std_is_asm_file         # in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
-.extern std_walk_asm            # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
+.extern std_spawn_wait               # in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r10, r11 | ret: rax
+.extern std_spawn_capture            # in: rdi, rsi, rdx, rcx, r8 | clobber: rax, rcx, rdx, rsi, rdi, r10, r11 | ret: rax
+.extern std_strlen                   # in: rdi | clobber: rax | ret: rax
+.extern std_memcpy                   # in: rdi, rsi, rdx | clobber: rax, rcx, rsi, rdi | ret: rax
+.extern std_memset                   # in: rdi, rsi, rdx | clobber: rax, rcx, rsi, rdi, r8 | ret: rax
+.extern std_streq                    # in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
+.extern std_starts_with              # in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
+.extern std_ends_with                # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9 | ret: rax
+.extern std_contains_ci              # in: rdi, rsi | clobber: rax, rcx, rdi, r8, r9 | ret: rax
+.extern std_strcpy                   # in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
+.extern std_strcat                   # in: rdi, rsi | clobber: rax, rsi, rdi | ret: rax
+.extern std_u64_to_dec               # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8 | ret: rax
+.extern std_write_all                # in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
+.extern std_print                    # in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
+.extern std_eprint                   # in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
+.extern std_read_file                # in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
+.extern std_write_file_flags         # in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
+.extern std_write_file               # in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
+.extern std_append_file              # in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
+.extern std_file_exists              # in: rdi | clobber: rax, rcx, rsi, r11 | ret: rax
+.extern std_mkdir_p                  # in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
+.extern std_hardlink_or_copy         # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
+.extern std_alloc                    # in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
+.extern std_is_asm_file              # in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
+.extern std_walk_asm                 # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
 
 .endif

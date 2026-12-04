@@ -14,7 +14,7 @@
 # rdi = fd, rsi = buf, rdx = len -> rax = bytes written or <0
 .gas_comdat std_write_all
 .globl std_write_all
-std_write_all:
+std_write_all: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
     gas_push r12, r13, r14, r15
     movq  %rdi, %r12
     movq  %rsi, %r13
@@ -28,32 +28,31 @@ std_write_all:
     gas_pop r15, r14, r13, r12
     ret
 
-# rdi = NUL-terminated string -> stdout
+# Write the NUL-terminated string in %rdi to a fixed descriptor.
+.macro std_print_fd fd
+    pushq %rdi
+    call  mem_strlen
+    movq  %rax, %rdx
+    popq  %rsi
+    movq  $\fd, %rdi
+    jmp   std_write_all
+.endm
+
 .gas_comdat std_print
 .globl std_print
-std_print:
-    pushq %rdi
-    call  mem_strlen
-    movq  %rax, %rdx
-    popq  %rsi
-    movq  $STD_STDOUT, %rdi
-    jmp   std_write_all
+std_print: # asmr-api: in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
+    std_print_fd STD_STDOUT
 
-# rdi = NUL-terminated string -> stderr
 .gas_comdat std_eprint
 .globl std_eprint
-std_eprint:
-    pushq %rdi
-    call  mem_strlen
-    movq  %rax, %rdx
-    popq  %rsi
-    movq  $STD_STDERR, %rdi
-    jmp   std_write_all
+std_eprint: # asmr-api: in: rdi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
+    std_print_fd STD_STDERR
+.purgem std_print_fd
 
 # rdi = path, rsi = buf, rdx = cap (reserves 1 byte for NUL) -> rax = bytes read or <0
 .gas_comdat std_read_file
 .globl std_read_file
-std_read_file:
+std_read_file: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
     gas_push r12, r13, r14, r15
     movq  %rsi, %r13
     movq  %rdx, %r14
@@ -78,7 +77,7 @@ std_read_file:
 # rdi = path, rsi = buf, rdx = len, rcx = open flags -> rax = 0 on success or <0
 .gas_comdat std_write_file_flags
 .globl std_write_file_flags
-std_write_file_flags:
+std_write_file_flags: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
     gas_push r12, r13, r14
     movq  %rsi, %r13
     movq  %rdx, %r14
@@ -105,21 +104,21 @@ std_write_file_flags:
 # rdi = path, rsi = buf, rdx = len -> rax = 0 on success or <0
 .gas_comdat std_write_file
 .globl std_write_file
-std_write_file:
+std_write_file: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
     movq  $(STD_O_WRONLY | STD_O_CREAT | STD_O_TRUNC), %rcx
     jmp   std_write_file_flags
 
 # rdi = path, rsi = buf, rdx = len -> rax = 0 on success or <0
 .gas_comdat std_append_file
 .globl std_append_file
-std_append_file:
+std_append_file: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r11 | ret: rax
     movq  $(STD_O_WRONLY | STD_O_CREAT | STD_O_APPEND), %rcx
     jmp   std_write_file_flags
 
 # rdi = path -> rax = 1 if exists else 0
 .gas_comdat std_file_exists
 .globl std_file_exists
-std_file_exists:
+std_file_exists: # asmr-api: in: rdi | clobber: rax, rcx, rsi, r11 | ret: rax
     subq  $152, %rsp
     movq  $STD_SYS_STAT, %rax
     movq  %rsp, %rsi
