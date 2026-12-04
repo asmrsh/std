@@ -53,7 +53,7 @@ gas_equ STD_MAP_, "PRIVATE, LINUX_MAP_PRIVATE", "ANONYMOUS, LINUX_MAP_ANONYMOUS"
     movq  \limit, %rdx
     subq  \offset, %rdx
     syscall
-    cmpq  $0, %rax
+    testq %rax, %rax
     jle   \stopped
     addq  %rax, \offset
     jmp   .Lstd_transfer_\@

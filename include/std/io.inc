@@ -61,7 +61,7 @@ std_read_file:
     movq  $STD_O_RDONLY, %rsi
     xorq  %rdx, %rdx
     syscall
-    cmpq  $0, %rax
+    testq %rax, %rax
     jl    3f
     movq  %rax, %r12
     xorq  %r15, %r15
@@ -81,11 +81,10 @@ std_write_file_flags:
     gas_push r12, r13, r14
     movq  %rsi, %r13
     movq  %rdx, %r14
-    movq  $STD_SYS_OPEN, %rax
     movq  %rcx, %rsi
     movq  $0644, %rdx
-    syscall
-    cmpq  $0, %rax
+    linux_syscall0 $STD_SYS_OPEN
+    testq %rax, %rax
     jl    2f
     movq  %rax, %r12
     movq  %r12, %rdi
@@ -95,7 +94,7 @@ std_write_file_flags:
     pushq %rax
     linux_syscall1 $STD_SYS_CLOSE, %r12
     popq  %rax
-    cmpq  $0, %rax
+    testq %rax, %rax
     jl    2f
     xorq  %rax, %rax
 2:
@@ -177,22 +176,19 @@ std_hardlink_or_copy:
     testq %rax, %rax
     jz    3f
     # fallback: copy via 8KB stack buffer
-    movq  $STD_SYS_OPEN, %rax
-    movq  %r12, %rdi
-    movq  $STD_O_RDONLY, %rsi
     xorq  %rdx, %rdx
-    syscall
-    cmpq  $0, %rax
+    linux_syscall2 $STD_SYS_OPEN, %r12, $STD_O_RDONLY
+    testq %rax, %rax
     jl    3f
     movq  %rax, %r14
     linux_syscall3 $STD_SYS_OPEN, %r13, $(STD_O_WRONLY | STD_O_CREAT | STD_O_TRUNC), $0644
-    cmpq  $0, %rax
+    testq %rax, %rax
     jl    2f
     movq  %rax, %r15
     subq  $4096, %rsp
 1:
     linux_syscall3 $STD_SYS_READ, %r14, %rsp, $4096
-    cmpq  $0, %rax
+    testq %rax, %rax
     jle   11f
     movq  %r15, %rdi
     movq  %rsp, %rsi
@@ -274,7 +270,7 @@ std_walk_asm:
     movq  $(STD_O_RDONLY | STD_O_DIRECTORY), %rdx
     xorq  %r10, %r10
     syscall
-    cmpq  $0, %rax
+    testq %rax, %rax
     jge   1f
     # Not a directory -> if regular .s/.inc file, invoke callback directly
     movq  %r12, %rdi
@@ -288,7 +284,7 @@ std_walk_asm:
     movq  %rax, %r14               # dir fd
 2:
     linux_syscall3 $STD_SYS_GETDENTS64, %r14, %rsp, $4096
-    cmpq  $0, %rax
+    testq %rax, %rax
     jle   8f
     movq  %rax, %r15               # bytes read
     xorq  %rbx, %rbx               # offset
@@ -336,7 +332,7 @@ std_walk_asm:
     je    5f
     cmpq  $8, %rdx                 # DT_REG
     je    6f
-    cmpq  $0, %rdx                 # DT_UNKNOWN
+    testq %rdx, %rdx                 # DT_UNKNOWN
     jne   7f
 6:
     movq  (%rsp), %rdi

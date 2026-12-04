@@ -28,7 +28,7 @@
 
 .macro std_fork_branch failed, parent
     linux_syscall0 $STD_SYS_FORK
-    cmpq  $0, %rax
+    testq %rax, %rax
     jl    \failed
     jnz   \parent
 .endm
@@ -66,7 +66,7 @@ std_spawn_capture: # asmr-api: in: rdi, rsi, rdx, rcx, r8 | clobber: rax, rcx, r
     decq  %r13            # reserve NUL
 
     linux_syscall1 $STD_SYS_PIPE, %rsp
-    cmpq  $0, %rax
+    testq %rax, %rax
     jl    9f
 
     std_fork_branch 9f, 1f
