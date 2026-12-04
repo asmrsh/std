@@ -29,7 +29,7 @@ constant_prefixes = ["STD_"]
 bundle = true
 
 [reuse.includes]
-"gas-macros/elf.inc" = [".gas_comdat"]
+"gas-macros/elf.inc" = [".gas_comdat", ".gas_rodata_comdat"]
 "gas-macros/equ.inc" = ["gas_equ"]
 "gas-macros/stack.inc" = ["gas_push", "gas_pop"]
 "linux/syscall.inc" = [

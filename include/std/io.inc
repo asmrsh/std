@@ -227,11 +227,11 @@ std_alloc:
     ret
 
 # Keep suffix tests independent of the recursive walker.
-.section .rodata.std_is_asm_file,"aG",@progbits,std_is_asm_file,comdat
+.gas_rodata_comdat std_is_asm_file
 .Lstd_ext_s:      .asciz ".s"
 .Lstd_ext_inc:    .asciz ".inc"
 
-.section .rodata.std_walk_asm,"aG",@progbits,std_walk_asm,comdat
+.gas_rodata_comdat std_walk_asm
 .Lstd_skip_git:   .asciz ".git"
 .Lstd_skip_asmr:  .asciz ".asmr"
 .Lstd_skip_tgt:   .asciz "target"
