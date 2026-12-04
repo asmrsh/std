@@ -7,9 +7,9 @@
 .equ STD_HEX_MASK, 0x0f
 
 # SysV AMD64 body: rdi = const uint8_t *src, rsi = size_t len, rdx = uint8_t *dst
-# Requires `.Lstd_hex_table` in .rodata (emitted by `std_hex_rodata`).
-.macro std_hex_encode_body
-    leaq    .Lstd_hex_table(%rip), %r8
+# Uses the default table from std_hex_rodata, or a table from std_hex_digits.
+.macro std_hex_encode_body table=.Lstd_hex_table
+    leaq    \table(%rip), %r8
     testq   %rsi, %rsi
     jz      2f
 1:
@@ -28,10 +28,14 @@
 2:
 .endm
 
+.macro std_hex_digits table=.Lstd_hex_table
+\table:
+    .ascii "0123456789abcdef"
+.endm
+
 .macro std_hex_rodata
 .section .rodata
-.Lstd_hex_table:
-    .ascii "0123456789abcdef"
+    std_hex_digits
 .endm
 
 .endif
