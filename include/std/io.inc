@@ -138,7 +138,7 @@ std_mkdir_p:
     subq  $1024, %rsp
     movq  %rdi, %rsi
     movq  %rsp, %rdi
-    call  std_strcpy
+    call  mem_strcpy
     movq  %rsp, %r12
     movq  %r12, %r13
     cmpb  $'/', (%r13)
