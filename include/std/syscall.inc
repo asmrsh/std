@@ -10,23 +10,21 @@
 .include "linux/fcntl.inc"
 .include "linux/errno.inc"
 
-gas_equ STD_SYS_, "READ, LINUX_READ", "WRITE, LINUX_WRITE", "OPEN, LINUX_OPEN", "CLOSE, LINUX_CLOSE"
-gas_equ STD_SYS_, "STAT, LINUX_STAT", "FSTAT, LINUX_FSTAT", "MMAP, LINUX_MMAP"
-gas_equ STD_SYS_, "MUNMAP, LINUX_MUNMAP", "PIPE, LINUX_PIPE", "DUP2, LINUX_DUP2", "FORK, LINUX_FORK"
-gas_equ STD_SYS_, "EXECVE, LINUX_EXECVE", "EXIT, LINUX_EXIT", "WAIT4, LINUX_WAIT4"
-gas_equ STD_SYS_, "GETCWD, LINUX_GETCWD", "CHDIR, LINUX_CHDIR", "RENAME, LINUX_RENAME"
-gas_equ STD_SYS_, "MKDIR, LINUX_MKDIR", "LINK, LINUX_LINK", "UNLINK, LINUX_UNLINK"
-gas_equ STD_SYS_, "READLINK, LINUX_READLINK", "CHMOD, LINUX_CHMOD", "GETDENTS64, LINUX_GETDENTS64"
-.equ STD_SYS_OPENAT,     LINUX_OPENAT
+# Keep the existing STD names as aliases of the matching Linux constants.
+.macro std_linux_aliases dest, source, names:vararg
+    .irp name, \names
+        .equ \dest\()\name, \source\()\name
+    .endr
+.endm
 
-gas_equ STD_, "STDIN, LINUX_STDIN", "STDOUT, LINUX_STDOUT", "STDERR, LINUX_STDERR"
-
-gas_equ STD_O_, "RDONLY, LINUX_O_RDONLY", "WRONLY, LINUX_O_WRONLY", "RDWR, LINUX_O_RDWR"
-gas_equ STD_O_, "CREAT, LINUX_O_CREAT", "TRUNC, LINUX_O_TRUNC", "APPEND, LINUX_O_APPEND"
-.equ STD_O_DIRECTORY,    LINUX_O_DIRECTORY
-
-gas_equ STD_PROT_, "READ, LINUX_PROT_READ", "WRITE, LINUX_PROT_WRITE"
-gas_equ STD_MAP_, "PRIVATE, LINUX_MAP_PRIVATE", "ANONYMOUS, LINUX_MAP_ANONYMOUS"
+std_linux_aliases STD_SYS_, LINUX_, READ, WRITE, OPEN, CLOSE, STAT, FSTAT, MMAP
+std_linux_aliases STD_SYS_, LINUX_, MUNMAP, PIPE, DUP2, FORK, EXECVE, EXIT, WAIT4
+std_linux_aliases STD_SYS_, LINUX_, GETCWD, CHDIR, RENAME, MKDIR, LINK, UNLINK
+std_linux_aliases STD_SYS_, LINUX_, READLINK, CHMOD, GETDENTS64, OPENAT
+std_linux_aliases STD_, LINUX_, STDIN, STDOUT, STDERR, O_RDONLY, O_WRONLY, O_RDWR
+std_linux_aliases STD_, LINUX_, O_CREAT, O_TRUNC, O_APPEND, O_DIRECTORY
+std_linux_aliases STD_, LINUX_, PROT_READ, PROT_WRITE, MAP_PRIVATE, MAP_ANONYMOUS
+.purgem std_linux_aliases
 
 .macro std_write fd, buf, len
     movq $LINUX_WRITE, %rax
