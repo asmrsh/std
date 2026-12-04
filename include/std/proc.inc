@@ -16,8 +16,7 @@
     movq  \status, %rsi
     xorq  %rdx, %rdx
     xorq  %r10, %r10
-    movq  $STD_SYS_WAIT4, %rax
-    syscall
+    linux_syscall0 $STD_SYS_WAIT4
 .endm
 
 .macro std_close_pipe_end address
