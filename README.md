@@ -22,6 +22,11 @@ The macro leaves the raw kernel result in `%rax`. Check it before reading
 the status slot. It is available as a single sparse import, `std::std_wait_pid`,
 in releases that export it.
 
+The 0.5.6 development version exports `std::std_transfer_loop` as a standalone
+macro. Pass the syscall number and four distinct callee-saved registers for
+the file descriptor, buffer, offset and limit. It updates the offset and
+jumps to the full-buffer label or the EOF/error label.
+
 ## Usage
 
 ```bash

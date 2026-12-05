@@ -41,6 +41,7 @@ std_linux_aliases STD_, LINUX_, PROT_READ, PROT_WRITE, MAP_PRIVATE, MAP_ANONYMOU
 # Read/write buf[offset:limit] until full (done) or %rax <= 0 (stopped).
 # Pass fd, buf, offset and limit in distinct callee-saved registers.
 # Updates offset and clobbers %rax, %rdi, %rsi, %rdx, %rcx, %r11 and flags.
+# asmr-api: in: syscall number operand, distinct callee-saved fd, buffer, offset and limit registers, done and stopped labels | clobber: offset, rax, rcx, rdx, rsi, rdi, r11, flags | ret: advances offset by bytes transferred then jumps to done at limit or stopped on EOF or error
 .macro std_transfer_loop nr, fd, buf, offset, limit, done, stopped
 .Lstd_transfer_\@:
     cmpq  \limit, \offset

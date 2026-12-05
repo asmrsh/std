@@ -1,6 +1,6 @@
 [package]
 name = "std"
-version = "0.5.5"
+version = "0.5.6"
 kind = "lib"
 include = "include"
 src = "src"
@@ -22,7 +22,7 @@ prefix = "std"
 [release.dependencies]
 linux = "0.2.1"
 mem = "0.3.1"
-gas-macros = "0.1.9"
+gas-macros = "0.1.10"
 
 [reuse]
 code_fingerprints = true
