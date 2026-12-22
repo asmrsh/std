@@ -2,6 +2,7 @@
 .ifndef ASMR_API_INC
 .equ ASMR_API_INC, 1
 
+.extern std_hex_decode               # in: rdi, rsi, rdx, rcx, r8 | clobber: rax, rcx, r9, r10, r11 | ret: rax
 .extern std_spawn_wait               # in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r10, r11 | ret: rax
 .extern std_spawn_capture            # in: rdi, rsi, rdx, rcx, r8 | clobber: rax, rcx, rdx, rsi, rdi, r10, r11 | ret: rax
 .extern std_strlen                   # in: rdi | clobber: rax | ret: rax

@@ -21,3 +21,11 @@ jobs:
           for test in tests/*.s; do
             as --fatal-warnings -I include -I .asmr/include "$test" -o /dev/null
           done
+      - name: Hex decode ABI and bounds
+        run: |
+          mkdir -p build
+          as --fatal-warnings -I include -I .asmr/include tests/hex_decode_abi.s -o build/hex_decode_abi.o
+          for test in tests/hex_decode_*.c; do
+            cc -std=gnu11 -Wall -Wextra -Werror "$test" build/hex_decode_abi.o -o build/hex_decode_test
+            ./build/hex_decode_test
+          done
