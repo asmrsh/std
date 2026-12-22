@@ -15,5 +15,9 @@ jobs:
           sync: true
       - name: Safety & Style Check
         run: |
-          asff check
+          asff check include
+          (cd tests && asff check --no-asm .)
           asff format --check
+          for test in tests/*.s; do
+            as --fatal-warnings -I include -I .asmr/include "$test" -o /dev/null
+          done
